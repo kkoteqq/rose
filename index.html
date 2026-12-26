@@ -18,7 +18,7 @@
     background: radial-gradient(circle, hsl(var(--h) 60% 45% / .16), transparent 68%);
     animation: drift 14s ease-in-out infinite alternate; }
   .a { left: -25vmax; top: -20vmax; }
-  .b { right: -25vmax; bottom: -25vmax; filter: hue-rotate(-55deg); animation-delay: -7s; }
+  .b { right: -25vmax; bottom: -25vmax; animation-delay: -7s; }
   @keyframes drift { to { transform: translate(9vmax, 7vmax) scale(1.2); } }
   @media (prefers-reduced-motion: reduce) { .orb { animation: none; } }
   html, body { touch-action: none; overscroll-behavior: none; user-select: none;
@@ -58,6 +58,52 @@
     box-shadow: 0 -4px 0 #ff7a9c, 0 4px 0 #ff7a9c, -4px 0 0 #ff7a9c, 4px 0 0 #ff7a9c;
     opacity: 0; visibility: hidden; transition: opacity .6s, visibility .6s; }
   #hint.show { opacity: 1; visibility: visible; }
+  /* жидкое стекло */
+  #toggle, #menu, #flowers {
+    background: linear-gradient(135deg, #ffffff30, #ffffff08 42%, #ffffff05 62%, #ffffff1f);
+    -webkit-backdrop-filter: blur(14px) saturate(200%) brightness(1.15);
+    backdrop-filter: blur(14px) saturate(200%) brightness(1.15);
+    border: 1px solid #ffffff2e;
+    box-shadow: inset 1px 1.5px 1px #ffffff70, inset -1px -1.5px 1px #ffffff30,
+      inset 0 0 18px #ffffff14, 0 10px 34px #0009; }
+  #toggle { transition: opacity 1s, visibility 1s, scale .5s cubic-bezier(.34,1.8,.5,1); }
+  #toggle:active { scale: .92; }
+  #menu, #flowers { position: fixed; z-index: 4; left: calc(14px + env(safe-area-inset-left, 0px));
+    opacity: 0; visibility: hidden; }
+  #menu { top: calc(14px + env(safe-area-inset-top, 0px)); width: 48px; height: 48px; padding: 0;
+    border-radius: 50%; cursor: pointer; scale: .4;
+    transition: opacity .6s, visibility .6s, scale .7s cubic-bezier(.34,1.8,.5,1); }
+  #menu.show { opacity: 1; visibility: visible; scale: 1; }
+  #menu.show:active { scale: .86; }
+  #menu i { position: absolute; left: 14px; width: 18px; height: 2px; border-radius: 2px; background: #ffe3ea;
+    transition: top .45s cubic-bezier(.34,1.6,.5,1), rotate .45s cubic-bezier(.34,1.6,.5,1), opacity .25s; }
+  #menu i:nth-child(1) { top: 16px; } #menu i:nth-child(2) { top: 22px; } #menu i:nth-child(3) { top: 28px; }
+  #menu[aria-expanded="true"] i:nth-child(1) { top: 22px; rotate: 45deg; }
+  #menu[aria-expanded="true"] i:nth-child(2) { opacity: 0; }
+  #menu[aria-expanded="true"] i:nth-child(3) { top: 22px; rotate: -45deg; }
+  #flowers { top: calc(72px + env(safe-area-inset-top, 0px)); width: 168px; padding: 6px; border-radius: 28px;
+    transform-origin: 24px -24px; scale: .2; filter: blur(8px);
+    transition: opacity .3s, visibility .3s, filter .35s, scale .55s cubic-bezier(.34,1.5,.5,1); }
+  #flowers.open { opacity: 1; visibility: visible; scale: 1; filter: none; }
+  #flowers button { position: relative; display: block; width: 100%; height: 46px; border: 0; background: none;
+    font: 400 18px Tiny5, monospace; color: #ffe3ea; cursor: pointer; }
+  #pill { position: absolute; left: 6px; right: 6px; top: 6px; height: 46px; border-radius: 22px;
+    background: #ffffff26; box-shadow: inset 0 1px 1px #ffffff80, inset 0 -1px 1px #ffffff30;
+    transition: translate .55s cubic-bezier(.34,1.6,.5,1); }
+  canvas { transition: opacity .4s, filter .4s; }
+  canvas.swap { opacity: 0; filter: blur(10px); }
+  #colors { display: grid; grid-template-columns: repeat(4, 1fr); justify-items: center; gap: 8px;
+    padding: 10px 2px 6px; border-top: 1px solid #ffffff24; margin-top: 4px; }
+  #flowers button.sw { width: 28px; height: 28px; padding: 0; border-radius: 50%; background: var(--c);
+    box-shadow: inset 0 1px 2px #ffffff90; transition: scale .4s cubic-bezier(.34,1.8,.5,1), outline-color .3s;
+    outline: 2px solid transparent; outline-offset: 2px; }
+  #flowers button.sw:active { scale: .8; }
+  #flowers button.sw[aria-pressed="true"] { outline-color: #fff; scale: 1.1; }
+  #skip { position: fixed; z-index: 2; right: calc(12px + env(safe-area-inset-right, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding: 10px 12px; border: 0; background: none;
+    font: 400 13px Tiny5, monospace; color: #ffe3ea; cursor: pointer;
+    opacity: 0; visibility: hidden; transition: opacity 1s, visibility 1s; }
+  #skip.show { opacity: .35; visibility: visible; }
 </style>
 </head>
 <body>
@@ -65,8 +111,32 @@
 <p id="note">сашенька, ты у меня умничка и самая прекрасная девушка что я знаю. ты молодец, вправду молодец. я вижу изо дня в день как ты стараешься, делаешь всё возможное, чтобы быть счастливой. и я ценю это, ценю каждое твоё действие. ты у меня безумно красива, твоё нежное личико, которое я так люблю каждый день радует меня, ведь я пересматриваю каждый раз твои кружочки и фоточки. спасибо тебе, что всегда рядом. я ценю каждую секунду проведенную с тобой, ведь ты моя девушка, и я хочу нам обоим счастья. знай, пожалуйста, что я не брошу тебя, буду любить всю жизнь. и пожалуйста.. будь со мной вечно. я тебя люблю.</p>
 <button id="toggle" type="button">скрыть текст</button>
 <p id="hint" aria-live="polite"></p>
+<button id="menu" type="button" aria-label="выбрать цветок" aria-expanded="false"><i></i><i></i><i></i></button>
+<div id="flowers">
+  <span id="pill"></span>
+  <button type="button" data-f="rose" aria-pressed="true">роза</button>
+  <button type="button" data-f="lotus" aria-pressed="false">лотос</button>
+  <button type="button" data-f="lily" aria-pressed="false">лилия</button>
+  <button type="button" data-f="lycoris" aria-pressed="false">ликорис</button>
+  <div id="colors">
+    <button type="button" class="sw" data-c="" aria-label="родной цвет" aria-pressed="true" style="--c:conic-gradient(#d0124a,#e8a020,#3a7ae0,#9a4ae0,#d0124a)"></button>
+    <button type="button" class="sw" data-c="red" aria-label="красный" style="--c:#d41b30"></button>
+    <button type="button" class="sw" data-c="pink" aria-label="розовый" style="--c:#ff6ea8"></button>
+    <button type="button" class="sw" data-c="violet" aria-label="фиолетовый" style="--c:#9d55dd"></button>
+    <button type="button" class="sw" data-c="blue" aria-label="синий" style="--c:#3b8ae6"></button>
+    <button type="button" class="sw" data-c="white" aria-label="белый" style="--c:#f3e8ec"></button>
+    <button type="button" class="sw" data-c="gold" aria-label="золотой" style="--c:#e8a82a"></button>
+  </div>
+</div>
+<button id="skip" type="button">пропустить</button>
 <canvas id="c" role="img" aria-label="Вращающаяся роза из слов «люблю Сашеньку»"></canvas>
 <script>
+// кому можно открывать: впишите ID Саши и свой. Пустой список — можно всем
+const ALLOWED = [];
+if (ALLOWED.length && !ALLOWED.includes(window.Telegram?.WebApp?.initDataUnsafe?.user?.id)) {
+  document.body.innerHTML = '<p style="margin:45vh 24px;text-align:center;color:#ffd9e3">эта роза не для тебя 🌹</p>';
+  throw new Error('нет доступа');
+}
 // ===== НАСТРОЙКИ =====
 const PHRASES = ['люблю сашеньку', 'ты моё золотце', 'моя цундерочка', 'всё для тебя'];
 const SPEED = 0.5;   // скорость вращения, радиан в секунду
@@ -96,46 +166,132 @@ const small = Math.min(innerWidth, innerHeight) < 700;
 const NU = small ? 60 : 84, NV = small ? 60 : 76, E = 0.002;
 const PER = (NU + 1) * NV; // точек в одном лепестке
 
-function build(bloom) {
-  const out = new Float32Array(COUNT * PER * 7);
-  let n = 0;
-  for (let i = 0; i < COUNT; i++) {
-    for (let a = 0; a <= NU; a++) {
-      const u = a / NU * 2 - 1;
-      for (let b = 1; b <= NV; b++) {
-        const t = b / NV;
-        const p = petal(i, u, t, bloom);
-        const q = petal(i, u + E, t, bloom), w = petal(i, u, t + E, bloom);
-        const ax = q[0]-p[0], ay = q[1]-p[1], az = q[2]-p[2];
-        const bx = w[0]-p[0], by = w[1]-p[1], bz = w[2]-p[2];
-        const nx = ay*bz - az*by, ny = az*bx - ax*bz, nz = ax*by - ay*bx;
-        const len = Math.hypot(nx, ny, nz) || 1;
-        const tone = t > 0.94 ? 0.5 : Math.abs(u) > 0.96 && t > 0.5 ? 0.3 : 0.22 * t ** 3 - 0.12 * (1 - t);
-        out.set([p[0], p[1], p[2], nx/len, ny/len, nz/len, tone], n);
-        n += 7;
+// ===== ЦВЕТЫ =====
+// поверхность лепестка; kind: 0 лепесток, 1 жёлтые тычинки, 2 пыльники, 3 нити, 4 сердцевина лилии
+function surface(out, f, nu, nv, delay, kind) {
+  for (let a = 0; a <= nu; a++) {
+    const u = a / nu * 2 - 1;
+    for (let b = 1; b <= nv; b++) {
+      const t = b / nv;
+      const p = f(u, t), q = f(u + E, t), w = f(u, t + E);
+      const ax = q[0]-p[0], ay = q[1]-p[1], az = q[2]-p[2];
+      const bx = w[0]-p[0], by = w[1]-p[1], bz = w[2]-p[2];
+      const nx = ay*bz - az*by, ny = az*bx - ax*bz, nz = ax*by - ay*bx;
+      const len = Math.hypot(nx, ny, nz) || 1;
+      const tone = t > 0.94 ? 0.4 : Math.abs(u) > 0.95 && t > 0.4 ? 0.3 : 0.22 * t ** 3 - 0.12 * (1 - t);
+      const k = kind === 4 && t > 0.24 ? 0 : kind;
+      // у лилии: яркая кромка и светлая жилка посередине
+      const shine = !out.shine ? tone : Math.abs(u) > 0.82 || t > 0.93 ? 0.5 : Math.abs(u) < 0.09 ? 0.22 : -0.22 + 0.2 * t;
+      out.p.push(p[0], p[1], p[2], nx/len, ny/len, nz/len, 10 * k + shine);
+      out.g.push(Math.round(delay * 31));
+    }
+  }
+}
+function dot(out, x, y, z, delay, kind, tone) {
+  out.p.push(x, y, z, 0, 0, 1, 10 * kind + tone);
+  out.g.push(Math.round(delay * 31));
+}
+// заострённый лепесток: угол подъёма el, изгиб curve
+function blade(a, r0, len, wid, el, curve) {
+  return (u, t) => {
+    const side = wid * u * Math.sin(Math.PI * (0.05 + 0.95 * t * (1 - 0.04 * u * u))) ** 0.75;
+    const e = el + curve * t / 2, d = len * t * (1 - 0.1 * u * u);
+    const r = r0 + d * Math.cos(e);
+    return [r * Math.cos(a) - side * Math.sin(a), r * Math.sin(a) + side * Math.cos(a),
+            d * Math.sin(e) + 0.45 * side * side / wid];
+  };
+}
+
+const MAKERS = {
+  rose(out, b) {
+    for (let i = 0; i < COUNT; i++)
+      surface(out, (u, t) => petal(i, u, t, b), NU, NV, 1 - i / (COUNT - 1), 0);
+  },
+  lotus(out, b) {
+    out.shine = true;
+    const rings = [[6, 0.56, 0.15, 1.1], [7, 0.85, 0.2, 0.75], [8, 1.1, 0.23, 0.42], [9, 1.3, 0.25, 0.1]];
+    rings.forEach(([n, len, wid, el], ring) => {
+      for (let i = 0; i < n; i++)
+        surface(out, blade(i / n * 2 * Math.PI + ring * 0.33, 0.1 + ring * 0.035, len,
+          wid * (0.7 + 0.3 * b), 1.3 + ring * 0.01 + (el - 1.3) * b, 0.9 - 0.45 * b),
+          small ? 40 : 56, small ? 70 : 100, 1 - ring / 3, 0);
+    });
+    for (let k = 0; k < 90; k++) {                       // жёлтая корона тычинок
+      const a = k * 2.39996, r = 0.26 * Math.sqrt(k / 90);
+      for (let j = 0; j <= 40; j++) {
+        const t = j / 40, rr = r * (1 + 0.5 * t) * (0.4 + 0.6 * b);
+        dot(out, rr * Math.cos(a), rr * Math.sin(a), 0.05 + t * (0.5 + 0.2 * r), 0.1, 1, 0.5 * t - 0.1);
+      }
+    }
+  },
+  lycoris(out, b) {
+    for (let k = 0; k < 6; k++) {                       // зонтик из шести цветочков
+      const A = k * Math.PI / 3 + 0.2, lift = (k % 2) * 0.16;
+      const cx = 0.34 * Math.cos(A), cy = 0.34 * Math.sin(A);
+      for (let i = 0; i < 4; i++) {                     // узкие волнистые лепестки, закрученные назад
+        const base = blade(A + (i - 1.5) * 0.75, 0, 0.8, 0.13,
+          1.35 + (i % 2 * 0.3 - 0.5) * b, -0.2 - 2.7 * b);
+        surface(out, (u, t) => {
+          const p = base(u, t);
+          return [p[0] + cx, p[1] + cy, p[2] + lift + 0.035 * Math.sin(15 * t + i) * b];
+        }, small ? 8 : 10, small ? 70 : 100, k % 2 * 0.3, 0);
+      }
+    }
+  },
+  lily(out, b) {
+    out.shine = true;
+    for (let i = 0; i < 6; i++) {
+      const wide = i % 2;
+      surface(out, blade(i * Math.PI / 3, 0.08, 1.3, (wide ? 0.27 : 0.19) * (0.6 + 0.4 * b),
+        1.38 - (wide ? 1.0 : 1.12) * b, 0.45 - 0.7 * b),
+        small ? 70 : 96, small ? 110 : 160, wide ? 0 : 0.5, 4);
+    }
+    for (let i = 0; i < 6; i++) {                        // длинные тычинки с красными пыльниками
+      const a = i * Math.PI / 3 + 0.5, far = (0.22 + 0.3 * b) * (i % 2 ? 1 : 0.8);
+      let x, y, z;
+      for (let j = 0; j <= 120; j++) {
+        const t = j / 120, r = far * t * t;
+        x = r * Math.cos(a); y = r * Math.sin(a); z = 0.05 + (i % 2 ? 0.95 : 0.85) * t;
+        for (let q = -1; q <= 1; q++) dot(out, x + q * 0.008, y, z, 0.1, 3, 0.1);
+      }
+      for (let m = 0; m < 500; m++) {
+        const h = m / 499 * 2 - 1, q = m * 2.39996, w = 0.035 * Math.sqrt(1 - h * h);
+        const len = 0.12 * h, side = w * Math.cos(q);
+        dot(out, x - len * Math.sin(a) + side * Math.cos(a), y + len * Math.cos(a) + side * Math.sin(a),
+            z + w * Math.sin(q), 0.1, 2, 0.15 * Math.sin(q));
       }
     }
   }
-  return out;
-}
-const bud = build(0), data = build(1);
+};
+const LOOK = { rose: { hue: 353, tilt: TILT }, lotus: { hue: 335, tilt: 0.75 }, lily: { hue: 342, tilt: 1.3 }, lycoris: { hue: 357, tilt: 0.45 } };
 
-let lo = Infinity, hi = -Infinity, R = 0;
-for (let i = 2; i < data.length; i += 7) {
-  lo = Math.min(lo, data[i]); hi = Math.max(hi, data[i]);
+let bud, data, group, R;
+const cache = {};
+function use(name) {
+  if (!cache[name]) {
+    const a = { p: [], g: [] }, z = { p: [], g: [] };
+    MAKERS[name](a, 0); MAKERS[name](z, 1);
+    const from = new Float32Array(a.p), to = new Float32Array(z.p);
+    let lo = Infinity, hi = -Infinity, far = 0;
+    for (let i = 2; i < to.length; i += 7) { lo = Math.min(lo, to[i]); hi = Math.max(hi, to[i]); }
+    for (let i = 0; i < to.length; i += 7) {
+      to[i+2] -= (lo + hi) / 2; from[i+2] -= (lo + hi) / 2;
+      far = Math.max(far, Math.hypot(to[i], to[i+1], to[i+2]));
+    }
+    if (name === 'lycoris') far = 1.75; // запас под тычинки
+    cache[name] = { mid: (lo + hi) / 2, bud: from, data: to, group: new Uint8Array(z.g), R: far };
+  }
+  ({ bud, data, group, R } = cache[name]);
 }
-const mid = (lo + hi) / 2;
-for (let i = 0; i < data.length; i += 7) {
-  data[i+2] -= mid; bud[i+2] -= mid;
-  R = Math.max(R, Math.hypot(data[i], data[i+1], data[i+2]));
-}
+let flower = 'rose';
+use(flower);
 
 // распускание: сначала внешние лепестки, потом сердцевина
 const BLOOM_TIME = 4.5; // секунды
-const grow = new Float32Array(COUNT);
+const grow = new Float32Array(32);
 function updateBloom(age) {
-  for (let i = 0; i < COUNT; i++) {
-    const delay = (1 - i / (COUNT - 1)) * 0.4;
+  for (let i = 0; i < 32; i++) {
+    const delay = i / 31 * 0.4;
     const p = still ? 1 : Math.max(0, Math.min(1, (age / BLOOM_TIME - delay) / 0.6));
     grow[i] = p * p * p * (p * (p * 6 - 15) + 10);
   }
@@ -157,7 +313,20 @@ let hidden = false, middle = 0; // middle: 0 — роза выше, 1 — ров
 // кнопка появляется через 3 секунды после начала текста
 // пока послание не проявилось целиком, розу нельзя крутить и зумить
 let unlocked = false;
-function finish() { unlocked = true; toggle.classList.add('show'); }
+function finish() {
+  unlocked = true;
+  skip.classList.remove('show');
+  if (!hidden) toggle.classList.add('show');
+}
+// неприметный пропуск: сразу убирает письмо и открывает цветок
+const skip = document.getElementById('skip');
+const skipTimer = setTimeout(() => { if (!unlocked) skip.classList.add('show'); }, 3000);
+skip.onclick = () => {
+  clearTimeout(skipTimer);
+  unlocked = true;
+  skip.classList.remove('show');
+  toggle.onclick();
+};
 note.addEventListener('animationend', e => { if (e.target === note.lastElementChild) finish(); });
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
 
@@ -186,6 +355,48 @@ toggle.onclick = () => {
   note.classList.add('hidden');
   toggle.classList.remove('show');
   showHint();
+  menu.classList.add('show'); // после письма открывается меню цветов
+};
+const menu = document.getElementById('menu');
+const picker = document.getElementById('flowers');
+function openMenu(open) {
+  picker.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', open);
+}
+menu.onclick = () => openMenu(!picker.classList.contains('open'));
+document.addEventListener('pointerdown', e => {
+  if (!menu.contains(e.target) && !picker.contains(e.target)) openMenu(false);
+});
+let swapping = false;
+picker.onclick = e => {
+  const c = e.target.dataset.c;
+  if (c !== undefined) {                 // выбор цвета меняет все цветы
+    tint = c || null;
+    picker.querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === c));
+    return;
+  }
+  const name = e.target.dataset.f;
+  if (!name || name === flower || swapping) return;
+  swapping = true;
+  const buttons = [...picker.querySelectorAll('[data-f]')];
+  buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.f === name));
+  document.getElementById('pill').style.translate = `0 ${buttons.indexOf(e.target) * 46}px`;
+  canvas.classList.add('swap');          // старый цветок растворяется
+  setTimeout(() => {
+    openMenu(false);
+    flower = name;
+    use(name);
+    resize();
+    // всё с чистого листа: без чужого зума, поворота и остатков букв
+    zoom = zoomTo = 1;
+    yaw = 0; vYaw = auto; vPitch = 0;
+    pitch = LOOK[name].tilt;
+    shade.fill(0);
+    waves.length = 0;
+    time0 = 0.9;
+    canvas.classList.remove('swap');
+    swapping = false;
+  }, 420);
 };
 
 // внутри Telegram: на весь экран и без закрытия свайпом вниз
@@ -201,12 +412,33 @@ const ctx = canvas.getContext('2d');
 const LEVELS = 48;
 let W, H, size, cw, ch, cols, rows, depth, target, shade, green;
 
+let dpr = 1;
+const sprites = new Map();
+function glyph(c, color) {
+  const key = c + color;
+  let img = sprites.get(key);
+  if (!img) {
+    if (sprites.size > 3000) sprites.clear();
+    img = document.createElement('canvas');
+    img.width = Math.ceil(size * 1.3 * dpr); img.height = Math.ceil(size * 1.5 * dpr);
+    const g = img.getContext('2d');
+    g.scale(dpr, dpr);
+    g.font = `${size}px Tiny5, monospace`;
+    g.textAlign = 'center'; g.textBaseline = 'top';
+    g.fillStyle = color;
+    g.fillText(c, size * 0.65, 1);
+    sprites.set(key, img);
+  }
+  return img;
+}
+
 function resize() {
-  const dpr = Math.min(devicePixelRatio || 1, 2);
+  sprites.clear();
+  dpr = Math.min(devicePixelRatio || 1, Math.min(innerWidth, innerHeight) < 700 ? 1.5 : 2);
   W = innerWidth; H = innerHeight;
   canvas.width = W * dpr; canvas.height = H * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  size = Math.max(11, Math.min(W, H) / 68); // размер букв: минимум и на большом экране
+  size = flower === 'rose' ? Math.max(11, Math.min(W, H) / 68) : Math.max(9, Math.min(W, H) / 84); // размер букв: минимум и на большом экране
   ctx.font = `${size}px Tiny5, monospace`;
   ctx.textBaseline = 'top';
   ctx.textAlign = 'center';
@@ -294,11 +526,11 @@ function project() {
   target.fill(0);
   const ca = Math.cos(yaw), sa = Math.sin(yaw);
   const ct = Math.cos(pitch), st = Math.sin(pitch);
-  const scale = Math.min(W * 0.62, H * 0.37) / R * zoom * (0.84 + 0.16 * middle)
+  const scale = Math.min(W * (flower === 'rose' ? 0.62 : 0.47), H * (flower === 'rose' ? 0.37 : 0.46)) / R * zoom * (0.84 + 0.16 * middle)
     * (still ? 1 : 1 - 0.3 * (1 - Math.min(1, time0 / 3)) ** 3);
 
   for (let i = 0; i < data.length; i += 7) {
-    const g = grow[(i / 7 / PER) | 0], h = 1 - g;
+    const g = grow[group[i / 7]], h = 1 - g;
     const px = bud[i]*h + data[i]*g, py = bud[i+1]*h + data[i+1]*g;
     const x = px*ca - py*sa;
     const y = px*sa + py*ca;
@@ -317,7 +549,7 @@ function project() {
     const ny = (mx*sa + my*ca) / len;
     const nz = mz / len;
     const light = Math.abs(-0.55*nx - 0.45*ny + 0.7*nz);
-    green[k] = data[i+6] > 5 ? 1 : 0;
+    green[k] = Math.round(data[i+6] / 10); // тип точки
     const tone = data[i+6] - 10 * green[k];
     target[k] = Math.max(0.09, Math.min(1, 0.14 + 0.55 * light ** 1.5 + tone));
   }
@@ -326,20 +558,111 @@ function project() {
   for (let k = cols; k < depth.length - cols; k++) {
     if (depth[k] === Infinity) continue;
     const near = Math.min(depth[k-1], depth[k+1], depth[k-cols], depth[k+cols]);
-    if (depth[k] - near > 0.09) target[k] = 0;
+    if (flower !== 'lycoris' && depth[k] - near > (flower === 'rose' ? 0.09 : 0.24)) target[k] = 0;
+  }
+
+  // убираем одинокие буквы по краям: у буквы должно быть хотя бы 3 соседа из 8
+  const around = [-cols-1, -cols, -cols+1, -1, 1, cols-1, cols, cols+1];
+  for (let pass = 0; pass < 2; pass++) {
+    const lonely = [];
+    for (let k = 0; k < target.length; k++) {
+      if (!target[k]) continue;
+      let n = 0;
+      for (const o of around) if (target[k+o] > 0) n++;
+      if (n < 3) lonely.push(k);
+    }
+    for (const k of lonely) target[k] = 0;
+  }
+  if (flower !== 'rose') trimTips();
+}
+
+// у тонких уголков лепестков не должно оставаться отдельных букв:
+// буква живёт, только если входит в сплошной квадрат 2×2 и в строку из 3+ букв
+function trimTips() {
+  const keep = new Uint8Array(target.length);
+  for (let k = 0; k < target.length - cols - 1; k++) {
+    if (target[k] && target[k+1] && target[k+cols] && target[k+cols+1])
+      keep[k] = keep[k+1] = keep[k+cols] = keep[k+cols+1] = 1;
+  }
+  for (let k = 0; k < target.length; k++) if (!keep[k]) target[k] = 0;
+  for (let k = 0, run = 0; k <= target.length; k++) {
+    if (k < target.length && target[k] && k % cols) { run++; continue; }
+    if (run < 3) for (let j = k - run; j < k; j++) target[j] = 0;
+    run = k < target.length && target[k] ? 1 : 0;
   }
 }
 
-function render(time, dt) {
-  const hue = 353 + 5 * Math.sin(time * HUE_SPEED);
-  document.documentElement.style.setProperty('--h', hue.toFixed(1));
-  const colors = [];
-  for (let i = 0; i < LEVELS; i++) {
-    const t = i / (LEVELS - 1);
-    colors.push(`hsl(${hue + 6*t} ${88 - 16*t}% ${9 + 55 * t ** 1.3}%)`);
+// палитра: оттенок, насыщенность, яркость от и размах
+const TINTS = { red: [356, 82, 22, 48], pink: [335, 82, 34, 52], violet: [278, 70, 30, 52],
+                blue: [214, 80, 28, 54], white: [340, 18, 55, 42], gold: [42, 90, 28, 52] };
+let tint = null; // null — родной цвет цветка
+
+// буквы идут вплотную вдоль изгиба и поворачиваются вместе с ним
+function letterPath(path, shift, color) {
+  const step = size * 0.68;
+  let next = step / 2, run = 0, n = 0;
+  for (let j = 1; j < path.length; j++) {
+    const [ax, ay] = path[j-1], [bx, by] = path[j];
+    const len = Math.hypot(bx - ax, by - ay);
+    let angle = Math.atan2(by - ay, bx - ax);
+    const left = Math.cos(angle) < 0;          // чтобы буквы не были вверх ногами
+    if (left) angle += Math.PI;
+    while (len && next <= run + len) {
+      const q = (next - run) / len;
+      const at = left ? shift + 400 - n : shift + n;
+      const c = TEXT[at % TEXT.length];
+      const x = ax + (bx - ax) * q, y = ay + (by - ay) * q;
+      if (x > -20 && x < W + 20 && y > -20 && y < H + 20) {
+        const cos = Math.cos(angle) * dpr, sin = Math.sin(angle) * dpr;
+        ctx.setTransform(cos, sin, -sin, cos, x * dpr, y * dpr);
+        ctx.drawImage(glyph(c === ' ' ? '·' : c, color), -size * 0.65, -size * 0.6, size * 1.3, size * 1.5);
+      }
+      next += step; n++;
+    }
+    run += len;
   }
-  const leaf = colors.map((_, i) => `hsl(105 40% ${10 + 32 * i / (LEVELS - 1)}%)`);
+}
+
+function drawStamens(color) {
+  const g = grow[20], ca = Math.cos(yaw), sa = Math.sin(yaw), ct = Math.cos(pitch), st = Math.sin(pitch);
+  const scale = Math.min(W * 0.47, H * 0.46) / R * zoom * (0.84 + 0.16 * middle);
+  const mid = cache[flower].mid;
+  ctx.save();
+  ctx.globalAlpha = still ? 1 : Math.max(0, Math.min(1, (time0 - 1) / 1.5));
+  ctx.fillStyle = color;
+  for (let k = 0; k < 6; k++) {
+    const A = k * Math.PI / 3 + 0.2, lift = (k % 2) * 0.16;
+    for (let i = 0; i < 3; i++) {
+      const a = A + (i - 1) * 0.42, reach = (0.55 + 0.75 * g) * (1 - 0.12 * (i % 2));
+      const top = 0.55 + 0.2 * ((k + i) % 3);
+      const path = [];
+      for (let j = 9; j <= 24; j++) { // из середины нить не рисуем: там лепестки
+        const t = j / 24, r = reach * Math.sin(t * 1.5);
+        const px = 0.34 * Math.cos(A) + r * Math.cos(a), py = 0.34 * Math.sin(A) + r * Math.sin(a);
+        const x = px * ca - py * sa, y = px * sa + py * ca, z = lift + top * t ** 2.2 - mid;
+        path.push([W / 2 + x * scale, H * (0.32 + 0.18 * middle) - (y * st + z * ct) * scale]);
+      }
+      letterPath(path, k * 5 + i * 3, color);
+    }
+  }
+  ctx.restore();
+}
+
+function render(time, dt) {
+  const hue = (tint ? TINTS[tint][0] : LOOK[flower].hue) + Math.round(2 * Math.sin(time * HUE_SPEED)) * 2;
+  document.documentElement.style.setProperty('--h', hue.toFixed(1));
+  const ramp = f => Array.from({ length: LEVELS }, (_, i) => f(i / (LEVELS - 1)));
+  const look = tint || (flower === 'lycoris' ? 'red' : null); // ликорис по умолчанию алый
+  const petals = ramp(t => look
+    ? `hsl(${hue + 6*t} ${TINTS[look][1]}% ${TINTS[look][2] + TINTS[look][3] * t ** 1.2}%)`
+    : flower === 'rose'
+    ? `hsl(${hue + 6*t} ${88 - 16*t}% ${9 + 55 * t ** 1.3}%)`
+    : `hsl(${hue + 6*t} 78% ${20 + 66 * t ** 1.2}%)`);
+  const palettes = [petals,
+    ramp(t => `hsl(42 95% ${30 + 40*t}%)`), ramp(t => `hsl(6 85% ${24 + 36*t}%)`),
+    ramp(t => `hsl(85 40% ${30 + 40*t}%)`), ramp(t => `hsl(68 55% ${28 + 45*t}%)`)];
   const ease = 1 - Math.exp(-dt * 16); // плавное проявление букв
+  const drop = 1 - Math.exp(-dt * 45);
   ctx.clearRect(0, 0, W, H);
   // несколько падающих лепестков
   for (let i = 0; i < 7; i++) {
@@ -367,12 +690,13 @@ function render(time, dt) {
     w.r = reach * 0.85 * (1 - (1 - p) ** 2);    // быстрый старт, мягкое затухание
     w.a = (1 - p) ** 1.3 * Math.min(1, w.age * 10);
   }
+  if (flower === 'lycoris') drawStamens(petals[Math.floor(LEVELS * 0.6)]);
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
       const k = row * cols + col;
-      shade[k] += (target[k] - shade[k]) * ease;
+      shade[k] += (target[k] - shade[k]) * (target[k] ? ease : drop); // пустое гаснет сразу
       if (shade[k] < 0.04) continue;
-      ctx.fillStyle = (green[k] ? leaf : colors)[Math.min(LEVELS - 1, Math.floor(shade[k] * LEVELS))];
+      let color = palettes[green[k]][Math.min(LEVELS - 1, Math.floor(shade[k] * LEVELS / 2) * 2)];
       // появление: от центра, вразнобой
       const dist = Math.hypot((col + 0.5) * cw - W / 2, (row + 0.5) * ch - H * 0.32) / Math.min(W, H);
       const noise = ((col * 73 + row * 151) % 101) / 101;
@@ -391,8 +715,11 @@ function render(time, dt) {
         const push = (crest + echo) * w.a * size * 0.55;
         ox += vx / d * push; oy += vy / d * push - push * 0.4;
       }
-      if (white > 0.04) ctx.fillStyle = `hsl(${hue} 100% ${Math.min(98, 9 + 55 * shade[k] + 70 * white)}%)`;
-      ctx.fillText(TEXT[(col + row * 7) % TEXT.length], (col + 0.5) * cw + ox, row * ch + oy);
+      if (white > 0.04) color = `hsl(${hue} 100% ${Math.min(98, Math.round((9 + 55 * shade[k] + 70 * white) / 6) * 6)}%)`;
+      const ch0 = TEXT[(col + row * 7) % TEXT.length];
+      if (ch0 !== ' ' || flower !== 'rose')
+        ctx.drawImage(glyph(ch0 === ' ' ? '·' : ch0, color),
+          (col + 0.5) * cw + ox - size * 0.65, row * ch + oy - 1, size * 1.3, size * 1.5);
     }
   }
 }
